@@ -1,149 +1,59 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Users } from 'lucide-react';
 
-function ProfileForm() {
-  const [formData, setFormData] = useState({ 
-    firstName: '',
-    lastName: '',
-    email: '',
-    mobile: '',
-    bio: ''
-  });
+// Our fake data to replace the backend
+const mockStudents = [
+  { id: 1, name: "Emma Thompson", attendance_percentage: 98, failed_assignments: 0 },
+  { id: 2, name: "Liam Chen", attendance_percentage: 85, failed_assignments: 1 },
+  { id: 3, name: "Olivia Rodriguez", attendance_percentage: 92, failed_assignments: 0 },
+  { id: 4, name: "Noah Patel", attendance_percentage: 76, failed_assignments: 3 },
+  { id: 5, name: "Ava Smith", attendance_percentage: 88, failed_assignments: 0 }
+];
 
-  const [profileList, setProfileList] = useState([]);
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-   
-  const handleSave = () => {
-    // Prevent saving empty profiles
-    if (!formData.firstName) return; 
-    
-    setProfileList([...profileList, formData]);
-    setFormData({ firstName: '', lastName: '', email: '', mobile: '', bio: '' });
-  }
-
+export default function StudentList() {
   return (
-    // Main container is now black with a subtle dark gray border
-    <div className="bg-black p-8 rounded-lg shadow-xl max-w-2xl mx-auto mt-8 border border-gray-800">
-      <h2 className="text-2xl font-bold text-white mb-6">Introduction Form</h2>
-      
-      <form className="space-y-6">
-        
-        {/* ROW 1: First & Last Name */}
-        <div className="flex gap-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-200 mb-1">First Name</label>
-            <input 
-              type="text" 
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              // Inputs have a white background with black text
-              className="w-full bg-white text-black border-none rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="Enter your first name"
-            />
+    <div className="p-6 max-w-4xl mx-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 border-gray-200 dark:border-gray-700 shadow-sm">
+
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-400 flex items-center justify-center">
+            <Users className="w-6 h-6" />
           </div>
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-200 mb-1">Last Name</label>
-            <input 
-              type="text" 
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              className="w-full bg-white text-black border-none rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="Enter your last name"
-            />
-          </div>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Students</h2>
         </div>
 
-        {/* ROW 2: Email & Mobile Number */}
-        <div className="flex gap-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-200 mb-1">Email</label>
-            <input 
-              type="email" 
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full bg-white text-black border-none rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="Enter your email"
-            />
-          </div>
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-200 mb-1">Mobile Number</label>
-            <input 
-              type="tel" 
-              name="mobile"
-              value={formData.mobile}
-              onChange={handleChange}
-              className="w-full bg-white text-black border-none rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="Enter your mobile number"
-            />
-          </div>
-        </div>
-
-        {/* Bio Text Area */}
-        <div>
-          <label className="block text-sm font-medium text-gray-200 mb-1">A little about yourself</label>
-          <textarea 
-            rows="4" 
-            name="bio"
-            value={formData.bio}
-            onChange={handleChange}
-            className="w-full bg-white text-black border-none rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            placeholder="Write your introduction here..."
-          ></textarea>
-        </div>
-
-        {/* Submit Button */}
-        <button 
-          type="button" 
-          onClick={handleSave}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-md transition-colors"
-        >
-          Save Profile
-        </button>
-      </form>
-
-      {/* Saved Profiles Section - Now built with pure Tailwind to match the black theme */}
-      {profileList.length > 0 && (
-        <div className="mt-12 pt-8 border-t border-gray-800">
-          <h2 className="text-xl font-bold text-white mb-6">Saved Profiles</h2>
-          
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-gray-800">
-                  <th className="py-4 px-4 font-medium text-gray-400">Name</th>
-                  <th className="py-4 px-4 font-medium text-gray-400">Email</th>
-                  <th className="py-4 px-4 font-medium text-gray-400">Mobile</th>
-                  <th className="py-4 px-4 font-medium text-gray-400">Bio</th>
+        {/* Notice: No more isLoading checks here! Just the table. */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-gray-700">
+                <th className="py-4 px-4 font-medium text-gray-500 dark:text-gray-400">Student Name</th>
+                <th className="py-4 px-4 font-medium text-gray-500 dark:text-gray-400">Attendance %</th>
+                <th className="py-4 px-4 font-medium text-gray-500 dark:text-gray-400">Failed Assignments</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mockStudents.map((student) => (
+                <tr
+                  key={student.id}
+                  className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                >
+                  <td className="py-4 px-4 text-gray-900 dark:text-white font-medium">
+                    {student.name}
+                  </td>
+                  <td className="py-4 px-4 text-gray-600 dark:text-gray-300">
+                    {student.attendance_percentage}%
+                  </td>
+                  <td className="py-4 px-4 text-gray-600 dark:text-gray-300">
+                    {student.failed_assignments}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {profileList.map((profile, index) => (
-                  <tr 
-                    key={index} 
-                    className="border-b border-gray-800 hover:bg-gray-900 transition-colors"
-                  >
-                    <td className="py-4 px-4 text-white font-medium">
-                      {profile.firstName} {profile.lastName}
-                    </td>
-                    <td className="py-4 px-4 text-gray-300">{profile.email}</td>
-                    <td className="py-4 px-4 text-gray-300">{profile.mobile}</td>
-                    <td className="py-4 px-4 text-gray-300 max-w-[200px] truncate">
-                      {profile.bio}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+
+      </div>
     </div>
   );
 }
-
-export default ProfileForm;

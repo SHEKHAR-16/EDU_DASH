@@ -1,90 +1,143 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer, Tooltip, YAxis, XAxis } from 'recharts';
+import { 
+  Box, 
+  Grid, 
+  Paper, 
+  Typography, 
+  Chip, 
+  ThemeProvider, 
+  createTheme 
+} from '@mui/material';
 import StarCard from './StarCard';
 
-// We catch 'activeData' and 'isDarkMode' from the main dashboard
 export default function Dashboard({ activeData, isDarkMode }) {
   
-  // If we click a button (like 'Staff') that doesn't have data yet, show this message!
+  const theme = createTheme({
+    palette: {
+      mode: isDarkMode ? 'dark' : 'light',
+      background: {
+        default: isDarkMode ? '#111827' : '#FAFAFA',
+        paper: isDarkMode ? '#1F2937' : '#ffffff',
+      },
+    },
+    typography: { fontFamily: 'inherit' }
+  });
+
   if (!activeData) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6">
-        <p className="text-gray-500 dark:text-gray-400">Data for this section is coming soon!</p>
-      </div>
+      // FIX: Moved display, flex, alignItems, and justifyContent inside the sx prop!
+      <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', p: 3 }}>
+        <Typography color="text.secondary">Data for this section is coming soon!</Typography>
+      </Box>
     );
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-6 pb-10">
-      
-      {/* 1. The KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8 mt-6">
-        {activeData.stats.map((stat, i) => (
-          <StarCard key={i} {...stat} />
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <ThemeProvider theme={theme}>
+      <Box sx={{ flex: 1, overflowY: 'auto', px: 3, pb: 5, bgcolor: 'background.default', minHeight: '100%' }}>
         
-        {/* 2. The Chart */}
-        <div className="xl:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm transition-colors">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h3 className="text-base font-medium text-gray-900 dark:text-white">{activeData.chartTitle}</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{activeData.chartDesc}</p>
-            </div>
-          </div>
+        <Grid container spacing={3} sx={{ mb: 4, mt: 1 }}>
+          {activeData.stats.map((stat, i) => (
+            <Grid item xs={12} sm={4} key={i}>
+              <StarCard {...stat} />
+            </Grid>
+          ))}
+        </Grid>
+
+        <Grid container spacing={3}>
           
-          <div className="h-64 w-full min-h-[250px]"> 
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={activeData.chart}>
-                <YAxis hide domain={['dataMin - 100', 'dataMax + 100']} />
-                {/* Added XAxis so we can see the labels at the bottom! */}
-                <XAxis dataKey="term" axisLine={false} tickLine={false} tick={{fill: isDarkMode ? '#9ca3af' : '#6b7280', fontSize: 12}} dy={10} />
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '12px', 
-                    border: isDarkMode ? '1px solid #374151' : '1px solid #e5e7eb', 
-                    backgroundColor: isDarkMode ? '#1f2937' : '#ffffff',
-                    color: isDarkMode ? '#f9fafb' : '#111827',
-                  }} 
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke={isDarkMode ? '#60a5fa' : '#111827'} 
-                  strokeWidth={3} 
-                  dot={false} 
-                  activeDot={{ r: 6, fill: isDarkMode ? '#60a5fa' : '#111827', stroke: isDarkMode ? '#1f2937' : '#fff', strokeWidth: 2 }} 
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+          <Grid item xs={12} xl={8}>
+            <Paper 
+              elevation={isDarkMode ? 0 : 1} 
+              sx={{ p: 3, borderRadius: 3, border: isDarkMode ? '1px solid #374151' : '1px solid #e5e7eb', height: '100%' }}
+            >
+              {/* FIX: Moved mb inside the sx prop */}
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="h6" fontWeight="bold" color="text.primary">
+                  {activeData.chartTitle}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {activeData.chartDesc}
+                </Typography>
+              </Box>
+              
+              <Box sx={{ height: 256, width: '100%', minHeight: 250 }}> 
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={activeData.chart}>
+                    <YAxis hide domain={['dataMin - 100', 'dataMax + 100']} />
+                    <XAxis 
+                      dataKey="term" 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{fill: isDarkMode ? '#9ca3af' : '#6b7280', fontSize: 12}} 
+                      dy={10} 
+                    />
+                    <Tooltip 
+                      contentStyle={{ 
+                        borderRadius: '12px', 
+                        border: isDarkMode ? '1px solid #374151' : '1px solid #e5e7eb', 
+                        backgroundColor: isDarkMode ? '#1f2937' : '#ffffff',
+                        color: isDarkMode ? '#f9fafb' : '#111827',
+                      }} 
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="value" 
+                      stroke={isDarkMode ? '#60a5fa' : '#111827'} 
+                      strokeWidth={3} 
+                      dot={false} 
+                      activeDot={{ r: 6, fill: isDarkMode ? '#60a5fa' : '#111827', stroke: isDarkMode ? '#1f2937' : '#fff', strokeWidth: 2 }} 
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </Box>
+            </Paper>
+          </Grid>
 
-        {/* 3. The Alerts/List */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col transition-colors">
-          <h3 className="text-base font-medium text-gray-900 dark:text-white flex items-center mb-6">
-            <AlertCircle className="w-4 h-4 mr-2" /> {activeData.listTitle}
-          </h3>
-          <div className="space-y-5 flex-1">
-            {activeData.alerts.map((item) => (
-              <div key={item.id} className="flex flex-col pb-5 border-b border-gray-100 dark:border-gray-700 last:border-0 last:pb-0">
-                <div className="flex justify-between items-center mb-1">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">{item.name}</p>
-                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${item.reqAction ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-100 dark:border-red-800/50' : 'bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
-                    {item.reqAction ? 'Action Required' : 'Reviewing'}
-                  </span>
-                </div>
-                <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-0.5">{item.course}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{item.issue}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+          <Grid item xs={12} xl={4}>
+            <Paper 
+              elevation={isDarkMode ? 0 : 1} 
+              sx={{ p: 3, borderRadius: 3, border: isDarkMode ? '1px solid #374151' : '1px solid #e5e7eb', height: '100%', display: 'flex', flexDirection: 'column' }}
+            >
+              <Typography variant="h6" fontWeight="bold" color="text.primary" sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                <AlertCircle size={20} style={{ marginRight: 8 }} /> {activeData.listTitle}
+              </Typography>
+              
+              {/* FIX: Moved display, flexDirection, and gap inside the sx prop */}
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                {activeData.alerts.map((item) => (
+                  <Box key={item.id} sx={{ pb: 2.5, borderBottom: '1px solid', borderColor: isDarkMode ? '#374151' : '#f3f4f6', '&:last-child': { borderBottom: 0, pb: 0 } }}>
+                    
+                    {/* FIX: Moved display, justifyContent, and alignItems inside the sx prop */}
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                      <Typography variant="subtitle2" fontWeight="bold" color="text.primary">
+                        {item.name}
+                      </Typography>
+                      <Chip 
+                        label={item.reqAction ? 'Action Required' : 'Reviewing'} 
+                        color={item.reqAction ? 'error' : 'default'}
+                        size="small"
+                        variant={item.reqAction ? 'filled' : 'outlined'}
+                        sx={{ fontSize: '10px', height: 20, fontWeight: 'bold' }}
+                      />
+                    </Box>
 
-      </div>
-    </div>
+                    <Typography variant="caption" fontWeight="bold" display="block" color={isDarkMode ? 'text.secondary' : 'text.primary'} sx={{ mb: 0.5 }}>
+                      {item.course}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {item.issue}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            </Paper>
+          </Grid>
+
+        </Grid>
+      </Box>
+    </ThemeProvider>
   );
 }
